@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เลิกขอให้ AI สรุป แล้วเริ่มใช้มันให้คิดเป็นระบบ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            line-height: 1.9;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 50px 80px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+
+        .header h1 {
+            font-family: 'Prompt', sans-serif;
+            font-size: 3.2em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        .header .subtitle {
+            font-size: 1.4em;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .header .tagline {
+            font-size: 1.1em;
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-family: 'Prompt', sans-serif;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .toc-section {
+            margin-bottom: 20px;
+        }
+
+        .toc-section-title {
+            font-family: 'Prompt', sans-serif;
+            font-size: 1.1em;
+            color: #2c3e50;
+            margin: 15px 0 10px 0;
+            font-weight: 600;
+        }
+
+        .toc-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc-item {
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #555;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+
+        .toc-item:hover {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            transform: translateX(3px);
+        }
+
+        .toc-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            background: white;
+            border-radius: 20px;
+            padding: 50px 60px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .chapter {
+            margin-bottom: 50px;
+            scroll-margin-top: 20px;
+        }
+
+        .chapter-title {
+            font-family: 'Prompt', sans-serif;
+            font-size: 2.2em;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chapter-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 55px;
+            height: 55px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1em;
+            flex-shrink: 0;
+        }
+
+        .chapter-english {
+            font-size: 0.5em;
+            color: #95a5a6;
+            font-weight: 400;
+            margin-top: 5px;
+        }
+
+        .section {
+            margin: 25px 0;
+        }
+
+        .section-title {
+            font-family: 'Prompt', sans-serif;
+            font-size: 1.5em;
+            color: #34495e;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .subsection-title {
+            font-family: 'Prompt', sans-serif;
+            font-size: 1.2em;
+            color: #2c3e50;
+            margin: 20px 0 10px 0;
+            font-weight: 600;
+        }
+
+        .content-block {
+            background: #f8f9fa;
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .content-block p {
+            margin-bottom: 12px;
+        }
+
+        .content-block p:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border: 2px solid #667eea;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .highlight-box::before {
+            content: '💡';
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 1.5em;
+        }
+
+        .highlight-title {
+            font-family: 'Prompt', sans-serif;
+            font-size: 1.1em;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 10px 0;
+            line-height: 1.7;
+        }
+
+        /* Prompt Box */
+        .prompt-box {
+            background: #fff9e6;
+            border: 2px solid #ffd93d;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .prompt-box::before {
+            content: '📝 Prompt';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #ffd93d;
+            color: #2c3e50;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .prompt-content {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #2c3e50;
+        }
+
+        /* Example Box */
+        .example-box {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border: 2px solid #66bb6a;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .example-box::before {
+            content: '📌 ตัวอย่าง';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #66bb6a;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        /* Checklist */
+        .checklist {
+            background: #f0f4ff;
+            border: 2px solid #64b5f6;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .checklist-title {
+            font-family: 'Prompt', sans-serif;
+            color: #1976d2;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            margin: 10px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            margin-right: 12px;
+            margin-top: 4px;
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Quote */
+        .quote {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 25px 0;
+            font-style: italic;
+            font-size: 1.05em;
+            text-align: center;
+            position: relative;
+            line-height: 1.8;
+        }
+
+        .quote::before {
+            content: '"';
+            font-size: 4em;
+            position: absolute;
+            top: -20px;
+            left: 20px;
+            opacity: 0.3;
+            font-family: Georgia, serif;
+        }
+
+        /* Warning */
+        .warning {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .warning strong {
+            color: #e65100;
+        }
+
+        /* Exercise */
+        .exercise {
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+            border: 2px solid #ec407a;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .exercise::before {
+            content: '✍️ แบบฝึก';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #ec407a;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            z-index: 1000;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: static;
+                max-height: none;
+            }
+
+            .main-content {
+                padding: 30px 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 30px 40px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .chapter-title {
+                font-size: 1.5em;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chapter {
+            animation: fadeInUp 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="scroll-indicator" id="scrollIndicator"></div>
+
+    <div class="header">
+        <h1>เลิกขอให้ AI สรุป<br>แล้วเริ่มใช้มันให้คิดเป็นระบบ</h1>
+        <p class="subtitle">คู่มือ 8 วิธีเปลี่ยน "ผู้สรุปประยุกต์" เป็น "ผู้ช่วยคิดเป็นระบบ"</p>
+        <p class="tagline">สำหรับงานนโยบาย งานสอน และงานบริหารประจำวัน</p>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <h2>📑 สารบัญ</h2>
+
+            <div class="toc-section">
+                <div class="toc-section-title">เริ่มต้น</div>
+                <ul class="toc-list">
+                    <li class="toc-item" data-target="intro">คำนำ</li>
+                    <li class="toc-item" data-target="how-to-use">วิธีใช้หนังสือเล่มนี้</li>
+                </ul>
+            </div>
+
+            <div class="toc-section">
+                <div class="toc-section-title">8 บทหลัก</div>
+                <ul class="toc-list">
+                    <li class="toc-item" data-target="chapter1">บทที่ 1: สกัด "อินไซต์เชิงกลยุทธ์"</li>
+                    <li class="toc-item" data-target="chapter2">บทที่ 2: เปลี่ยนข้อมูลให้เป็นการลงมือทำ</li>
+                    <li class="toc-item" data-target="chapter3">บทที่ 3: เปิดเผยสมมติฐานที่ซ่อนอยู่</li>
+                    <li class="toc-item" data-target="chapter4">บทที่ 4: เปรียบเทียบมุมมองที่ขัดแย้งกัน</li>
+                    <li class="toc-item" data-target="chapter5">บทที่ 5: กลั่นสารให้เหมาะกับ "บทบาทเฉพาะ"</li>
+                    <li class="toc-item" data-target="chapter6">บทที่ 6: สร้าง "โมเดลใช้ซ้ำได้"</li>
+                    <li class="toc-item" data-target="chapter7">บทที่ 7: สกัด "ข้อสรุปสวนกระแส"</li>
+                    <li class="toc-item" data-target="chapter8">บทที่ 8: หา "จุดคานงัด"</li>
+                </ul>
+            </div>
+
+            <div class="toc-section">
+                <div class="toc-section-title">ภาคผนวก</div>
+                <ul class="toc-list">
+                    <li class="toc-item" data-target="appendix-a">ภาคผนวก A: คลังพรอมต์แบบใช้ซ้ำ</li>
+                    <li class="toc-item" data-target="appendix-b">ภาคผนวก B: คู่มือแก้ AI ตอบผิด</li>
+                    <li class="toc-item" data-target="appendix-c">ภาคผนวก C: แบบฟอร์ม</li>
+                    <li class="toc-item" data-target="conclusion">บทส่งท้าย</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- คำนำ -->
+            <div class="chapter" id="intro">
+                <div class="chapter-title">
+                    <div class="chapter-number">📘</div>
+                    <div>
+                        คำนำ
+                        <div class="chapter-english">Introduction</div>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <p><strong>ปัญหาของการให้ AI สรุป:</strong></p>
+                    <p>คนจำนวนมารู้จักคำว่า "สรุป" ดีเป็นนิจและเผยแพร่ใช้อย่างง่าย — ทำให้เนื้อหายาวๆ สั้นลงจริง แต่ไม่จำเป็นต้องทำให้ เพราะในโลกจริง ปัญหามักไม่ใช่ "อ่านไม่เข้าใจ" แต่คือ "ยังไม่รู้จะตัดสินใจอะไรต่อ" และ "ยังไม่รู้จะทำอะไรก่อน-หลัง"</p>
+                </div>
+
+                <div class="highlight-box">
+                    <div class="highlight-title">จุดประสงค์ของหนังสือเล่มนี้</div>
+                    <p>หนังสือเล่มนี้จะกลับเปลี่ยนบทบาทของ AI ไปสู่ "คิดเป็นระบบ" โดยยึด 8 วิธีหลักที่ใช้ได้กับงานนโยบาย งานสอน และงานบริหารประจำวัน คุณจะได้ชุดคำถาม ชุดพรอมต์ทำแต่ละที เพื่อให้ AI ช่วยย่อยงาน เปิดสมมติฐานที่ซ่อนอยู่ เปรียบเทียบมุมมอง และหา "จุดคานงัด" ที่ลงแรงน้อยแต่ได้ผลมาก</p>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">เพื่อให้นำไปใช้ได้จริง</div>
+                    <p>หนังสือแต่ละบทจะมี: <strong>แนวคิดหลัก</strong>, <strong>ขั้นตอนใช้งาน</strong>, <strong>ตัวอย่างสถานการณ์</strong>, <strong>ชุดพรอมต์</strong> คุณสามารถอ่านเรียงตามบท หรือเลือกอ่านเฉพาะบทที่ตรงกับปัญหาที่กำลังเจอได้ทันที</p>
+                </div>
+            </div>
+
+            <!-- วิธีใช้หนังสือ -->
+            <div class="chapter" id="how-to-use">
+                <div class="chapter-title">
+                    <div class="chapter-number">📖</div>
+                    <div>
+                        วิธีใช้หนังสือเล่มนี้
+                        <div class="chapter-english">How to Use This Book</div>
+                    </div>
+                </div>
+
+                <ul style="list-style: none; padding-left: 0;">
+                    <li style="background: #f0f4ff; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <strong>ถ้า "มีข้อมูลเยอะ แต่ไม่รู้เรื่องอะไร"</strong> (สกัดอินไซต์เชิงกลยุทธ์) → <strong>บทที่ 1</strong>
+                    </li>
+                    <li style="background: #f0f4ff; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <strong>ถ้า "รู้อยู่แล้ว แต่ไม่รู้จะแปลงเป็นแผนปฏิบัติการ"</strong> (เปลี่ยนข้อมูลเป็น action) → <strong>บทที่ 2</strong>
+                    </li>
+                    <li style="background: #f0f4ff; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <strong>ถ้า "เถียงกันไม่จบ เพราะคนละฐานคิด"</strong> (เปิดสมมติฐาน + เทียบมุมมอง) → <strong>บทที่ 3-4</strong>
+                    </li>
+                    <li style="background: #f0f4ff; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <strong>ถ้า "ต้องสื่อสาร/รายงานให้ผู้รับ/บุคคลากรต่างบทบาทเข้าใจ"</strong> (กลั่นสารตามบทบาท) → <strong>บทที่ 5</strong>
+                    </li>
+                    <li style="background: #f0f4ff; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <strong>ถ้า "อยากทำให้เป็นมาตรฐาน ใช้ซ้ำทำได้"</strong> (สร้างโมเดลใช้ซ้ำได้) → <strong>บทที่ 6</strong>
+                    </li>
+                    <li style="background: #f0f4ff; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <strong>ถ้า "ทุกคนพยักหน้า แต่ไม่มีอะไร"</strong> (ข้อสรุปสวนกระแสที่น่าเชื่อถือ) → <strong>บทที่ 7</strong>
+                    </li>
+                    <li style="background: #f0f4ff; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <strong>ถ้า "ต้องเลื่อนระบบ 2 อย่างให้คุณทีมที่ level เดียวกัน"</strong> (leverage points) → <strong>บทที่ 8</strong>
+                    </li>
+                </ul>
+
+                <div class="highlight-box">
+                    <div class="highlight-title">เคล็ดลับการใช้ให้ได้ผล</div>
+                    <p><strong>ทุกบทมี "Prompt หลัก" และ "Prompt เสริม"</strong></p>
+                    <p>ให้เริ่มจากหลักก่อน แล้วค่อยเสริมพร้อม AI หากข้อมูลยังไม่พอให้ตอบ ให้ถาม [ต้องยืนยันอะไรเพิ่ม] แทนการเดา</p>
+                </div>
+
+                <div class="warning">
+                    <strong>⚠️ ข้อควรระวังด้านข้อมูลและความน่าเชื่อถือ:</strong><br>
+                    AI เก่งเรื่องจัดโครงและเสนอทางเลือก แต่มีโอกาส "เติมเต็ม" ข้อมูลที่ไม่ปรากฏในความต้องการหาด้วยได้ง่าย ดังนั้นจึงห้ามสร้างข้อเท็จจรัยใหม่ และต้องแยก "ข้อเท็จจรัย" ออกจาก "ข้ออนุมาน" ให้ชัด
+                </div>
+            </div>
+
+            <!-- บทที่ 1 -->
+            <div class="chapter" id="chapter1">
+                <div class="chapter-title">
+                    <span class="chapter-number">1</span>
+                    <div>
+                        สกัด "อินไซต์เชิงกลยุทธ์"
+                        <div class="chapter-english">Extract Strategic Insights</div>
+                    </div>
+                </div>
+
+                <div class="quote">
+                    การสรุปที่ดีทำให้เรา "เข้าใจ" มากขึ้น<br>
+                    แต่การสกัดอินไซต์ที่ดีทำให้เรา "ตัดสินใจ" ดีขึ้น
+                </div>
+
+                <div class="content-block">
+                    <p><strong>อินไซต์เชิงกลยุทธ์</strong> คือข้อค้นพบที่มีน้ำหนักพอจะเปลี่ยนลำดับความสำคัญ เปลี่ยนแผน หรือเปลี่ยนทิศทาง แต่เป็นประโยคที่ชี้ "รูปแบบ" "สาเหตุเชิงระบบ" "ความเสี่ยง" หรือ "โอกาส" พร้อมบอกได้ว่าอินไซต์นั้นเกิดจากหลักฐานอะไร</p>
+                    <p>ในบทนี้ AI จะทำหน้าที่เหมือน Notice Gems: ช่วยคุณเข้ากับการตัดสินใจที่จับต้องได้</p>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">อินไซต์ที่ดีหน้าตาแบบไหน</div>
+                    <ul>
+                        <li><strong>กระชับและสั้น:</strong> เล่าได้ใน 10 วินาที</li>
+                        <li><strong>โยงกับการตัดสินใจ:</strong> "ดังก็อย่างนี้ ควรทำอะไรต่อ" หรือ "ควรระวังตรงจุดไหน"</li>
+                        <li><strong>มีหลักฐานในต้นทาง:</strong> อ้างสิ่งที่เห็นได้จริง ไม่ใช่เดา</li>
+                        <li><strong>แยกข้อเท็จจริกับข้ออนุมาน:</strong> บอกชัดว่าอะไร "มีในข้อความ" อะไรคือ "การตีความ"</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">ขั้นตอนใช้งาน (Insight Loop)</div>
+                    <ol>
+                        <li><strong>ระบุ "คำถามตัดสินใจ" ก่อน:</strong> คุณจะตัดสินใจอะไรจากข้อมูลชุดนี้ (เช่น เลือกโครงการ, ปรับกระบวนการ, จัดลำดับความสำคัญ)</li>
+                        <li><strong>บังคับจำนวนอินไซต์:</strong> ให้ AI เลือกเฉพาะ 5 ข้อที่ "คุ้มค่า" ที่สุด เพื่อกันการยัดทุกอย่าง</li>
+                        <li><strong>ล็อกหลักฐาน:</strong> ให้ AI ระบุสัญญาณ/วลี/ช่วงข้อความที่ทำให้สรุปแบบนั้น</li>
+                        <li><strong>บังคับ Decision Link:</strong> อินไซต์หนึ่งข้อ ต้องต่อด้วย "เราควรทำอะไร/หยุดทำอะไร/ตรวจอะไรเพิ่ม"</li>
+                        <li><strong>ปิดด้วย Quick Action:</strong> ถ้าต้องเริ่มวันนี้ 1–2 อย่าง ควรทำอะไร (ทำได้จริงใน 1–2 สัปดาห์)</li>
+                    </ol>
+                </div>
+
+                <div class="prompt-box">
+                    <div class="prompt-content">Prompt หลัก (สกัดอินไซต์เชิงกลยุทธ์)
+
+ทำหน้าที่เป็นที่ปรึกษาด้านกลยุทธ์
+
+จากข้อความ/ข้อมูลต่อไปนี้ ให้สกัด "อินไซต์ที่มีค่าที่สุด 5 ข้อ" (ไม่ใช่สรุปทั่วไป)
+
+สำหรับแต่ละอินไซต์ ให้ระบุ:
+1) อินไซต์ (เขียนสั้น คม)
+2) หลักฐานจากข้อความที่ทำให้สรุปแบบนี้ (ยกวลี/ช่วงที่เกี่ยวข้อง)
+3) อินไซต์นี้ช่วยให้ "ตัดสินใจเรื่องอะไร" ได้บ้าง (อย่างน้อย 1 การตัดสินใจ)
+4) Quick action: ถ้าต้องเริ่มทันที 1 อย่าง ควรเริ่มอะไร
+
+ข้อห้าม: ห้ามเดา ห้ามเติมข้อมูลที่ไม่มีในข้อความ และต้องแยกข้อเท็จจริกับข้ออนุมาน</div>
+                </div>
+
+                <div class="example-box">
+                    <p><strong>ตัวอย่างที่ 1: ข้อร้องเรียน/ข้อเสนอแนะจากผู้ใช้บริการ</strong></p>
+                    <p><em>โจทย์:</em> คุณมีข้อความร้องเรียน/ฟีดแบ็กจำนวนมาก และต้องเสนอผู้บริหารว่า "ควรแก้ตรงไหนก่อน"</p>
+                    <p><em>วิธีใช้ AI:</em> ให้หาอินไซต์ที่ชี้ต้นเหตุเชิงระบบ ไม่ใช่แค่รายชื่อปัญหา</p>
+                    <p><em>สิ่งที่อยากได้:</em> pattern (รูปแบบ), bottleneck (คอขวด), checkpoint (จุดเสี่ยงสูง)</p>
+                </div>
+
+                <div class="example-box">
+                    <p><strong>ตัวอย่างที่ 2: รายงานผลการดำเนินงาน/รายงานประจำปี</strong></p>
+                    <p><em>โจทย์:</em> ผู้บริหารไม่ต้องการอ่านทั้งเล่ม แต่ต้องตัดสินใจเรื่องงบและโฟกัสปีหน้า</p>
+                    <p><em>วิธีใช้ AI:</em> ให้ชี้ "การเปลี่ยนแปลงที่มีนัยสำคัญ" (meaningful shift) ที่แสดงผลต่อกลยุทธ์</p>
+                </div>
+
+                <div class="checklist">
+                    <div class="checklist-title">✅ เช็กลิสต์คุณภาพอินไซต์</div>
+                    <div class="checklist-item">
+                        <input type="checkbox"> อ่านแล้วทำให้เรา "เลือกทำ/ไม่ทำ" อะไรต่างจากเดิมได้
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox"> มีหลักฐานจากต้นทางรองรับอย่างชัดเจน
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox"> อินไซต์หนึ่งข้อมีผลต่อ "ลำดับความสำคัญ" หรือ "การออกแบบมาตรการ"
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox"> ไม่ใช่การทวนเนื้อหาตามลำดับ แต่เป็นข้อค้นพบเชิงรูปแบบ/สาเหตุ/ผลกระทบ
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox"> ระบุสิ่งที่ต้องยืนยันเพิ่ม แทนการเดา
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <p><strong>แบบฝึก: หัดสรุปอินไซต์</strong></p>
+                    <p>ทำได้ใน 10–15 นาที ใช้เพื่อฝึกกล้ามเนื้อ "คิดเป็นระบบ" และจัดทำผลลัพธ์จาก AI</p>
+                    <ul>
+                        <li>เลือกเอกสาร 1–5 หน้า แล้วให้ AI "สรุป" แบบปกติ 1 รอบ</li>
+                        <li>จากนั้นใช้ Prompt หลักของบทนี้ เพื่อให้ได้ "อินไซต์ 5 ข้อ"</li>
+                        <li>ขีดเส้นใต้ประโยคที่ทำให้คุณ "เปลี่ยนใจ" หรือ "อยากทำอะไรต่อ"</li>
+                        <li>เลือก 1 อินไซต์ แล้วเขียนเป็นคำถามประชุม 3 ข้อ</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- บทที่ 2 -->
+            <div class="chapter" id="chapter2">
+                <div class="chapter-title">
+                    <span class="chapter-number">2</span>
+                    <div>
+                        เปลี่ยนข้อมูลให้เป็นการลงมือทำ
+                        <div class="chapter-english">Turn Information Into Action</div>
+                    </div>
+                </div>
+
+                <div class="quote">
+                    ข้อมูลที่ดีแต่ไม่ถูกแปลงเป็นการลงมือทำ<br>
+                    จะกลายเป็น "ความรู้ที่ไม่เกิดผล"
+                </div>
+
+                <div class="content-block">
+                    <p>บทนี้เน้นการใช้ AI เป็นเครื่องมือแปลงเนื้อหาที่อ่านเข้าใจแล้ว ให้กลายเป็น: <strong>แผนงาน, ขั้นตอน, เจ้าของงาน, และกำหนดการ</strong> ที่นำไปคุยในทีมได้ทันที</p>
+                    <p>แก่นของบทนี้คือการใช้ AI ช่วย 3 อย่าง: (1) แตกงาน (decompose) (2) จัดลำดับ (prioritize) (3) ทำให้ตรวจได้ (measurable) โดยไม่ให้ AI "แต่งรายละเอียด" ที่ไม่มีในข้อมูล</p>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">กรอบคิด 3 ชั้น: What → So what → Now what</div>
+                    <ul>
+                        <li><strong>What:</strong> มีข้อเท็จจริ/สถานการณ์อะไร</li>
+                        <li><strong>So what:</strong> มันมีนัยต่อเป้าหมาย/ความเสี่ย/ผู้มีส่วนได้ส่วนเสียอย่างไร</li>
+                        <li><strong>Now what:</strong> แล้วเราจะทำอะไรต่อ ใครทำ เมื่อไหร่ และวัดผลอย่างไร</li>
+                    </ul>
+                </div>
+
+                <div class="prompt-box">
+                    <div class="prompt-content">Prompt หลัก (ทำแผน 30–60–90 วัน)
+
+อ่านข้อความ/ข้อมูลต่อไปนี้ แล้วสร้าง "แผนปฏิบัติการ 30–60–90 วัน" ให้ครบ 5 ข้อกำหนด:
+
+- แบ่งเป็น 3 ช่วง: 0–30 วัน, 31–60 วัน, 61–90 วัน
+- ในแต่ละช่วง ให้ระบุ: (1) เป้าหมายย่อย (2) กิจกรรม (3) เจ้าของงาน (Owner) (4) KPI ที่วัดได้ (5) ความเสี่ยง/เงื่อนไข
+- ถ้าข้อมูลไม่พอ ให้ติดป้าย [ต้องยืนยัน] แทนการเดา
+
+ข้อห้าม: ห้ามสร้างข้อเท็จจรัยใหม่ ห้ามอ้างข้อมูลนอกข้อความ</div>
+                </div>
+
+                <div class="checklist">
+                    <div class="checklist-title">✅ เช็กลิสต์: แผนที่ "ทำได้จริง"</div>
+                    <div class="checklist-item"><input type="checkbox"> Outcome ชัด: วัดได้หรือสังเกตได้</div>
+                    <div class="checklist-item"><input type="checkbox"> มีOwner ชัดเจน ไม่ใช่ "ทีม" แบบกว้าง ๆ</div>
+                    <div class="checklist-item"><input type="checkbox"> มีKPI ขั้นต่อตัว 1–3 ต่อเป้าหมายย่อย</div>
+                    <div class="checklist-item"><input type="checkbox"> มีลำดับหลัก–ตาม (dependencies)</div>
+                    <div class="checklist-item"><input type="checkbox"> จุดที่ไม่ชัดถูกทำเครื่องหมาย [ต้องยืนยัน] ไม่ใช่เดา</div>
+                </div>
+            </div>
+
+            <!-- บทที่ 3 -->
+            <div class="chapter" id="chapter3">
+                <div class="chapter-title">
+                    <span class="chapter-number">3</span>
+                    <div>
+                        เปิดเผยสมมติฐานที่ซ่อนอยู่
+                        <div class="chapter-english">Surface Hidden Assumptions</div>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <p><strong>ปัญหา:</strong> หลายครั้งที่ทีมเถียงกันไม่จบ ไม่ใช่เพราะข้อมูลไม่พอ แต่เพราะแต่ละคนอยู่บน "สมมติฐาน" คนละชุด เช่น เชื่อว่าหน่วยงานมีทรัพยากรพอ หรือเชื่อว่ากฎหมาย/ระเบียบอนุญาต</p>
+                    <p><strong>วิธีแก้:</strong> AI ช่วยได้มากในบทนี้ เพราะมันสามารถอ่านข้อเสนอหรือบทความ แล้วถามแทนเราได้ว่า: 'ถ้าข้อสรุปนี้จะจริง ต้องมีอะไรจริงก่อน' ซึ่งช่วยให้เราตรวจสอบได้</p>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">สมมติฐาน 3 ประเภทที่พบบ่อย</div>
+                    <ul>
+                        <li><strong>สมมติฐานด้านคน (People):</strong> ผู้ใช้/ประชาชน/พนักงานจะทำอะไร จะยอมอะไร จะเข้าใจอะไร</li>
+                        <li><strong>สมมติฐานด้านระบบ (System):</strong> กระบวนการทำงานจริงเป็นอย่างไร ข้อมูลไหลอย่างไร ใครอนุมัติ</li>
+                        <li><strong>สมมติฐานด้านบริบท (Context):</strong> (กฎหมาย งบ เวลา สถานการณ์ภายนอก และข้อจำกัดเชิงการเมือง/สังคม)</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <div class="highlight-title">เทคนิคสำคัญ: 'What must be true?'</div>
+                    <p>แทนที่จะถามว่า "คิดอย่างไร" ให้ถามว่า "ถ้าข้อเสนอนี้จะสำเร็จ ต้องมีอะไรจริง" นี่คือคำถามที่ดีที่สุด และช่วยให้ทีมเห็นจุดเสี่ยงก่อนลงมือทำ</p>
+                </div>
+
+                <div class="prompt-box">
+                    <div class="prompt-content">Prompt หลัก (Assumption Map)
+
+อ่านข้อความ/ข้อเสนอ/แผนต่อไปนี้ แล้วสร้าง "แผนที่สมมติฐาน" (Assumption Map) ตาม 5 ข้อกำหนด:
+
+1) ระบุข้อเสนอหลัก (Main claims) 1–3 ข้อ
+2) สำหรับแต่ละข้อเสนอ ให้แจกแจงสมมติฐานที่ซ่อนอยู่เป็น People / System / Context อย่างน้อยอย่างละ 3 ข้อ
+3) ให้คะแนนความเสี่ยง (สูง/กลาง/ต่ำ) โดยอิง 2 ปัจจัย: ความสำคัญต่อความสำเร็จ และความไม่แน่นอน
+4) เลือกสมมติฐานเสี่ยงสูง 5 ข้อ แล้วระบุ:
+   - จะตรวจ/ยืนยันอย่างไร (หลักฐาน/ข้อมูลที่ต้องหา)
+   - สัญญาณเตือนว่าไม่จริงคืออะไร
+   - แผนสำรองถ้าสมมติฐานผิด
+5) สรุปเป็นคำถามยืนยัน (critical questions) เพื่อยืนยันก่อนตัดสินใจ
+
+ข้อห้าม: ห้ามเดา 'ข้อเท็จจรัย' เพิ่มจากข้อความ แต่สามารถเสนอ 'คำถามเพื่อยืนยัน' ได้</div>
+                </div>
+
+                <div class="checklist">
+                    <div class="checklist-title">✅ เช็กลิสต์: สมมติฐาน 'ถูกเปิด' แล้วหรือยัง</div>
+                    <div class="checklist-item"><input type="checkbox"> แยก People/System/Context ครบ</div>
+                    <div class="checklist-item"><input type="checkbox"> ระบุ Top 5 ที่สำคัญและไม่แน่นอนที่สุด</div>
+                    <div class="checklist-item"><input type="checkbox"> มี 'วิธีตรวจ' (data/evidence) ไม่ใช่แค่ความเห็น</div>
+                    <div class="checklist-item"><input type="checkbox"> มี 'สัญญาณเตือน' ที่ดูได้ระหว่างทำงาน</div>
+                    <div class="checklist-item"><input type="checkbox"> มีแผนสำรองที่ไม่ทำให้ทั้งโครงการล้ม</div>
+                </div>
+            </div>
+
+            <!-- บทที่ 4 -->
+            <div class="chapter" id="chapter4">
+                <div class="chapter-title">
+                    <span class="chapter-number">4</span>
+                    <div>
+                        เปรียบเทียบมุมมองที่ขัดแย้งกัน
+                        <div class="chapter-english">Compare Opposing Views</div>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <p><strong>ปัญหา:</strong> เวลางานเดินช้า มักไม่ใช่เพราะทีมขี้เกียจ แต่เพราะทีมมี "สองมุมมองที่สมเหตุสมผล" แข่งกันอยู่ เช่น จะซื้อระบบหรือพัฒนาเอง จะเน้นคุณภาพหรือความเร็ว</p>
+                    <p><strong>วิธีแก้:</strong> ปัญหาคือเรามักเปรียบเทียบกันไม่บอก (pros/cons) ไม่เห็นว่าความขัดแย้งจริงๆ อยู่ตรงไหน (decision criteria) หรือ 'สมมติฐาน' ต่างกัน บทนี้ใช้ AI เป็นเครื่องมือทำ 3 อย่าง: ทำให้ทั้งสองฝั่งแข็งที่สุด, ระบุจุดขัดแย้งที่แท้จริง, และสร้างทางเลือกที่สาม</p>
+                </div>
+
+                <div class="highlight-box">
+                    <div class="highlight-title">เทคนิค Steelman: ทำให้ฝ่ายตรงข้าม 'แข็ง' ก่อนค่อยสู้</div>
+                    <p>Steelman ไม่ใช่การเข้าข้าง แต่คือการอธิบายเหตุผลของแต่ละฝ่ายให้แข็งแรงที่สุด เพื่อให้การตัดสินใจเกิดขึ้นบนพื้นฐานที่ดีที่สุด</p>
+                </div>
+
+                <div class="prompt-box">
+                    <div class="prompt-content">Prompt หลัก (Debate Map + Decision Criteria)
+
+คุณคือผู้ช่วยอำนวยความขัดแย้งเชิงเหตุผล
+
+จากข้อมูล/ข้อโต้แย้งต่อไปนี้ ให้ทำ Debate Map ดีที่สุด:
+
+1) ระบุคำถามตัดสินใจหลัก (1 ประโยค)
+2) Steelman มุมมอง A และมุมมอง B (ทำให้ดีที่สุด) โดยระบุ: เป้าหมาย เหตุผล หลักฐาน ความเสี่ยง เงื่อนไขความสำเร็จ
+3) ระบุสิ่งที่ทั้งสองฝ่ายเห็นตรงกัน และจุดที่ขัดแย้งจริงๆ (ไม่ใช่แค่ถ้อยคำ)
+4) เสนอเกณฑ์ตัดสินใจ 5–7 ข้อ แล้วให้ A/B คะแนนตามเหตุผล (ถ้าข้อมูลไม่พอให้ใส่ [ต้องยืนยัน])
+5) เสนอทางเลือกที่สาม hybrid/schedule/pilot ที่ลดความเสี่ยงของทั้งสองฝ่าย
+
+ข้อห้าม: ห้ามเดา 'ข้อเท็จจรัย' เพิ่มจากข้อมูลต้นทาง</div>
+                </div>
+
+                <div class="checklist">
+                    <div class="checklist-title">✅ เช็กลิสต์: การเปรียบเทียบที่ไม่หลอกตัวเอง</div>
+                    <div class="checklist-item"><input type="checkbox"> แต่ละฝั่งถูก steelman (ไม่ใช่ strawman)</div>
+                    <div class="checklist-item"><input type="checkbox"> เกณฑ์ตัดสินใจถูกเขียนชัด และทั้งทีมเห็นพ้องก่อนให้คะแนน</div>
+                    <div class="checklist-item"><input type="checkbox"> จุดที่ข้อมูลไม่พอถูกระบุเป็น [ต้องยืนยัน]</div>
+                    <div class="checklist-item"><input type="checkbox"> มีทางเลือก hybrid หรือ pilot เมื่อความไม่แน่นอนสูง</div>
+                    <div class="checklist-item"><input type="checkbox"> การตัดสินใจสุดท้ายอธิบายได้ว่า 'ชนะเพราะเกณฑ์อะไร' ไม่ใช่เพราะเสียงดัง</div>
+                </div>
+            </div>
+
+            <!-- บทที่ 5 -->
+            <div class="chapter" id="chapter5">
+                <div class="chapter-title">
+                    <span class="chapter-number">5</span>
+                    <div>
+                        กลั่นสารให้เหมาะกับ "บทบาทเฉพาะ"
+                        <div class="chapter-english">Distil for a Specific Role</div>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <p><strong>ปัญหา:</strong> เอกสารชุดเดียวกัน เมื่อส่งให้คนต่างบทบาทต้อง 'เปลี่ยนมุม' ทันที ผู้บริหารต้องการเห็นผลกระทบและการตัดสินใจ / นิติกรต้องการเห็นความเสี่ยงและฐานอ้างอิง / หน้างานต้องการขั้นตอนที่ทำได้จริง</p>
+                    <p>การสรุปแบบเดียวให้ทุกคนเท่ากัน มักทำให้ "ทุกคนพอเข้าใจ แต่ไม่มีใครลงมือทำ"</p>
+                    <p><strong>วิธีแก้:</strong> บทนี้ใช้ AI เป็นเครื่องมือ distiller (กลั่นสาร) ที่เปลี่ยน 'เนื้อหาเดียว' ให้เป็น 'หลายเวอร์ชัน' ตามบทบาท โดยคุมความยาว โทน และระดับเทคนิคให้เหมาะ</p>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">หลักการ 4 ข้อของการกลั่นสารตามบทบาท</div>
+                    <ol>
+                        <li><strong>เป้าหมายของผู้รับ (Role Goal):</strong> เขารับผิดชอบอะไร</li>
+                        <li><strong>การตัดสินใจที่เขาต้องทำ (Role Decisions):</strong> เขาต้องอนุมัติ/ปฏิเสธ/เลือกอะไร</li>
+                        <li><strong>ความเสี่ยงที่เขากลัว (Role Risks):</strong> อะไรทำให้เขาไม่กล้าตัดสินใจ</li>
+                        <li><strong>ภาษาที่เขาใช้ (Role Language):</strong> คำศัพท์ ระดับเทคนิค และรูปแบบเอกสาร</li>
+                    </ol>
+                </div>
+
+                <div class="prompt-box">
+                    <div class="prompt-content">Prompt หลัก (Distil for Role)
+
+จากข้อมูล/เอกสารต่อไปนี้ ให้กลั่นสารเป็นเวอร์ชันสำหรับบทบาท: [ใส่บทบาท]
+
+ข้อกำหนด:
+- ความยาว: [เช่น 1 หน้า / 200 คำ / bullet]
+- โทน: ชัดเจน กระชับ ไม่เวอร์
+- ต้องมี: (1) แก่นสาร 1 ประโยค (2) สิ่งที่บทบาทนี้ต้องตัดสินใจ/อนุมัติ (3) ความเสี่ยงที่เกี่ยวข้อง
+- ถ้าข้อมูลไม่พอให้ใส่ [ต้องยืนยัน]
+
+ข้อห้าม: ห้ามเติมข้อเท็จจรัยใหม่</div>
+                </div>
+
+                <div class="example-box">
+                    <div class="subsection-title">Role Card (นำไปใช้ได้ทันที)</div>
+                    <p><strong>Role Card: ผู้บริหาร</strong><br>
+                    เป้าหมาย: ตัดสินใจเร็วและคุ้มค่า<br>
+                    สนใจ: ผลกระทบต่อ KPI/งบ/ความเสี่ยงระดับองค์กร<br>
+                    ไม่อยากอ่าน: รายละเอียดเชิงเทคนิคยาวๆ<br>
+                    รูปแบบที่ชอบ: สรุป 1 หน้า + ข้อเสนอแนะเชิงลงมือทำ</p>
+
+                    <p><strong>Role Card: นิติกร/กำกับดูแล</strong><br>
+                    เป้าหมาย: ลดความเสี่ยงและทำให้ถูกต้องตามกฎหมาย/นโยบาย<br>
+                    สนใจ: ฐานอ้างอิง ขอบเขตข้อมูล การเปิดเผย ผู้รับข้อมูล ข้อยกเว้น<br>
+                    ไม่อยากอ่าน: ข้อเสนอที่ไม่มีหลักฐานหรือคลุมเครือ<br>
+                    รูปแบบที่ชอบ: รายการความเสี่ยง + ข้อกำหนด/เงื่อนไข + เอกสารที่ต้องมี</p>
+                </div>
+
+                <div class="checklist">
+                    <div class="checklist-title">✅ เช็กลิสต์: กลั่นสาร 'ตรงบทบาท' จริงไหม</div>
+                    <div class="checklist-item"><input type="checkbox"> ผู้รับอ่านแล้วรู้ทันทีว่า 'ต้องทำอะไร'</div>
+                    <div class="checklist-item"><input type="checkbox"> ภาษา/คำศัพท์เหมาะกับบทบาท (ไม่ยากเกิน/ไม่ง่ายจนเสียสาระ)</div>
+                    <div class="checklist-item"><input type="checkbox"> มีสิ่งที่ต้องตัดสินใจและเหตุผลรองรับ</div>
+                    <div class="checklist-item"><input type="checkbox"> มีความเสี่ยง/ข้อควรระวังที่เกี่ยวข้องกับบทบาทนั้น</div>
+                    <div class="checklist-item"><input type="checkbox"> ไม่มีข้อมูลใหม่ที่โผล่มาโดยไม่มีหลักฐานในต้นทาง</div>
+                </div>
+            </div>
+
+            <!-- บทที่ 6 -->
+            <div class="chapter" id="chapter6">
+                <div class="chapter-title">
+                    <span class="chapter-number">6</span>
+                    <div>
+                        สร้าง "โมเดลใช้ซ้ำได้"
+                        <div class="chapter-english">Build a Reusable Model</div>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <p><strong>ปัญหา:</strong> ถ้าคุณใช้ AI แบบ 'ครั้งนี้ถามแบบนี้ ครั้งหน้าถามอีกแบบ' ผลลัพธ์จะขึ้นกับอารมณ์และบริบท ทำให้ทีมได้ผลลัพธ์ไม่สม่ำเสมอ</p>
+                    <p><strong>วิธีแก้:</strong> บทนี้คือการยกระดับการใช้ AI ไปสู่การสร้าง 'โมเดลใช้ซ้ำได้' ซึ่งอาจเป็น prompt template, output schema, เช็กลิสต์ตรวจคุณภาพ และตัวอย่าง reference examples</p>
+                    <p><strong>เป้าหมาย:</strong> ทำให้ทุกคนในทีมได้ผลลัพธ์ใกล้เคียงกัน แม้ใช้คนละวัน คนละเคส</p>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">องค์ประกอบของโมเดลใช้ซ้ำได้ (Reusable Package)</div>
+                    <ol>
+                        <li><strong>Input spec:</strong> ต้องป้อนอะไรบ้าง (เช่น บริบท, ข้อจำกัด, กลุ่มเป้าหมาย)</li>
+                        <li><strong>Output schema:</strong> เอาต์พุตหน้าตาแบบไหน (หัวข้อ, ลำดับ, ฟอร์แมต, ความยาว)</li>
+                        <li><strong>Guardrails:</strong> ข้อห้าม/ข้อควรระวัง (เช่น ห้ามเดา, ต้องติดป้าย [ต้องยืนยัน])</li>
+                        <li><strong>Quality checklist:</strong> วิธีตรวจว่าดีหรือยัง</li>
+                        <li><strong>Example:</strong> ตัวอย่างเอาต์พุตที่ดี (1–2 ชิ้นเป็นแนวทางให้ทีม)</li>
+                    </ol>
+                </div>
+
+                <div class="prompt-box">
+                    <div class="prompt-content">Prompt หลัก (สร้าง Reusable Template)
+
+จากงาน/ตัวอย่างต่อไปนี้ ให้ช่วยออกแบบ 'โมเดลใช้ซ้ำได้' สำหรับทีม
+
+ผลลัพธ์ที่ต้องการ:
+A) Input spec: ผู้ใช้ต้องป้อนอะไรบ้าง (พร้อมตัวอย่าง)
+B) Output schema: โครงเอาต์พุตแบบ placeholder + คำอธิบาย
+C) Guardrails: ข้อห้าม/ข้อควรระวัง (เช่น ห้ามเดา, ต้องติดป้าย [ต้องยืนยัน])
+D) Quality checklist: เช็กลิสต์ตรวจคุณภาพ 8–12 ข้อ
+E) ตัวอย่างเอาต์พุตที่ดี 1 ชิ้น (ใช้ข้อมูลจากตัวอย่างเท่านั้น)
+
+ข้อห้าม: ห้ามสร้างข้อมูลนอกตัวอย่าง placeholder หากข้อมูลไม่พอให้เว้นว่างไว้</div>
+                </div>
+
+                <div class="example-box">
+                    <div class="subsection-title">ตัวอย่างโมเดล: สรุปประชุมแบบมีดำเนินการ</div>
+                    <p><strong>ปัญหาคลาสสิก:</strong> อ่านแล้ว 'รู้ว่าเกิดอะไร' แต่ไม่รู้ว่า 'ใครทำอะไรต่อ'</p>
+                    <p><strong>Output schema (ตัวอย่าง)</strong></p>
+                    <ol>
+                        <li>วัตถุประสงค์การประชุม (1–2)</li>
+                        <li>สรุปสาระสำคัญ (bullet ไม่เกิน 7)</li>
+                        <li>การตัดสินใจที่เกิดขึ้น (Decisions)</li>
+                        <li>งานที่ต้องทำต่อ (Action items): งาน | Owner | Deadline | สถานะ</li>
+                        <li>ประเด็นค้าง/ต้องติดตาม (Open issues) + ผู้รับผิดชอบการยืนยัน</li>
+                        <li>ความเสี่ยง/ผลกระทบที่ต้องเฝ้าระวัง</li>
+                    </ol>
+                </div>
+
+                <div class="checklist">
+                    <div class="checklist-title">✅ เช็กลิสต์: โมเดลใช้ซ้ำได้พร้อมใช้งานหรือยัง</div>
+                    <div class="checklist-item"><input type="checkbox"> มี Input spec ชัด ทำให้ผู้ใช้รู้ว่าต้องป้อนอะไร</div>
+                    <div class="checklist-item"><input type="checkbox"> Output schema ชัด และลดการเล่าแบบเรียงความ</div>
+                    <div class="checklist-item"><input type="checkbox"> มี Guardrails กันการเดา/การเติมข้อมูล</div>
+                    <div class="checklist-item"><input type="checkbox"> ทดสอบกับเคสจริงอย่างน้อย 3 เคส</div>
+                    <div class="checklist-item"><input type="checkbox"> ทีมอื่นอ่านแล้วใช้ได้โดยไม่ต้องถามเพิ่มมาก</div>
+                </div>
+            </div>
+
+            <!-- บทที่ 7 -->
+            <div class="chapter" id="chapter7">
+                <div class="chapter-title">
+                    <span class="chapter-number">7</span>
+                    <div>
+                        สกัด "ข้อสรุปสวนกระแส" อย่างมีหลักฐาน
+                        <div class="chapter-english">Extract Contrarian Takeaways</div>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <p><strong>ปัญหา:</strong> บางครั้งที่ประชุมเงียบและทุกคนพยักหน้า ไม่ได้แปลว่าทุกคนเข้าใจตรงกันหมดเสมอไป แต่อาจแปลว่า 'ยังเกรงอกู่ กรอดกระบวนคิดเดิมครอบอยู่'</p>
+                    <p><strong>วิธีแก้:</strong> ข้อสรุปสวนกระแส (contrarian takeaway) ที่ดีไม่ใช่การเถียงเพื่อเถียง แต่คือการชี้จุดที่ 'ดูเหมือนจะดี แต่อาจมีปัญหาซ่อน' เพราะชินกับวิธีเดิม</p>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">ข้อสรุปสวนกระแสที่ดีต้องมี 2 ข้อ</div>
+                    <ul>
+                        <li>ต้อง 'เป็นไปได้' ภายใต้ข้อมูลที่มี (plausible) ไม่ใช่การลอกทุจิกานลอย</li>
+                        <li>ต้อง 'ช่วยให้ตัดสินใจดีขึ้น' เช่น ทำให้เห็นความเสี่ยง/โอกาสที่ไม่ถูกนับ</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">เทคนิค 4 แบบที่ AI ใช้ได้ดี</div>
+                    <ol>
+                        <li><strong>Pre-mortem:</strong> สมมติว่าล้มเหลวแล้วหาสาเหตุย้อนหลัง</li>
+                        <li><strong>Devil's Advocate:</strong> ให้ AI โต้แย้งข้อเสนอแบบมีเหตุผล</li>
+                        <li><strong>Weak Signals:</strong> หา "สัญญาณเล็กๆ" ที่บอกการเปลี่ยนแปลง</li>
+                        <li><strong>Inversion:</strong> กลับคำถาม เช่น 'อะไรทำให้สิ่งนี้ไม่สำเร็จ' แทน 'ทำอย่างไรให้สำเร็จ'</li>
+                    </ol>
+                </div>
+
+                <div class="prompt-box">
+                    <div class="prompt-content">Prompt หลัก (Evidence-based Contrarian Takeaways)
+
+จากข้อความ/รายงานต่อไปนี้ ให้สกัด 'ข้อสรุปสวนกระแส' ที่ยังยึดหลักฐาน
+
+ข้อกำหนด:
+1) เสนอข้อสรุปสวนกระแส 5 ข้อ (ต้องไม่ใช่การเดา)
+2) สำหรับแต่ละข้อ ให้ระบุหลักฐาน/สัญญาณจากข้อความที่ทำให้คิดแบบนั้น
+3) ระบุความหมายต่อการตัดสินใจ: ถ้าข้อนี้จริง เราควรเปลี่ยนอะไร
+4) ระบุสิ่งที่ต้องยืนยันเพิ่ม (คำถาม/ข้อมูล) เพื่อพิสูจน์หรือหักล้าง
+
+ข้อห้าม: ห้ามอ้างข้อมูลนอกข้อความ ห้ามแต่งตัวเลขหรือข้อเท็จจรัย</div>
+                </div>
+
+                <div class="example-box">
+                    <div class="subsection-title">ตัวอย่างที่ 1: โครงการที่ 'ดู' ดีแต่เสี่ยงล้มเพราะจุดเล็ก</div>
+                    <p><em>Contrarian takeaway ที่พบได้บ่อย:</em></p>
+                    <ul>
+                        <li>ปัญหาไม่ใช่เทคโนโลยี แต่เป็นแรงจูงใจ/ภาระงานของผู้ใช้จริง</li>
+                        <li>ตัวชี้วัดที่เลือกผิดทำให้วัดสิ่งที่ดีงาม แต่ไม่ตรงเป้าหมาย</li>
+                        <li>ความเสี่ยงใหญ่ซ่อนอยู่ใน 'ขั้นตอนส่งต่อ' ระหว่างหน่วยงาน มากกว่าขั้นตอนในหน่วยงานเดียว</li>
+                    </ul>
+                </div>
+
+                <div class="checklist">
+                    <div class="checklist-title">✅ เช็กลิสต์: ข้อสรุปสวนกระแส 'หลุดเป็นมโน' หรือไม่</div>
+                    <div class="checklist-item"><input type="checkbox"> มีหลักฐาน/สัญญาณจากต้นทางระบุได้</div>
+                    <div class="checklist-item"><input type="checkbox"> บอกได้ว่า 'ถ้าจริง' จะเปลี่ยนการตัดสินใจอะไร</div>
+                    <div class="checklist-item"><input type="checkbox"> ระบุสิ่งที่ต้องยืนยันเพิ่มอย่างชัดเจน</div>
+                    <div class="checklist-item"><input type="checkbox"> ไม่ใช้ภาษาปั่น เช่น 'แน่นอนว่า' 'ชัดเจนว่า' ถ้าหลักฐานยังไม่พอ</div>
+                    <div class="checklist-item"><input type="checkbox"> ไม่ใช่การสวนกระแสเพื่อเท่ แต่สวนเพื่อเห็นความจริงที่ซับซ้อน</div>
+                </div>
+            </div>
+
+            <!-- บทที่ 8 -->
+            <div class="chapter" id="chapter8">
+                <div class="chapter-title">
+                    <span class="chapter-number">8</span>
+                    <div>
+                        หา "จุดคานงัด" เพื่อเปลี่ยนระบบ
+                        <div class="chapter-english">Identify Leverage Points</div>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <p><strong>ปัญหา:</strong> หลายองค์กรแก้ปัญหาด้วยการ 'เพิ่ม' อย่างเดียว: เพิ่มคน เพิ่มขั้นตอน เพิ่มเอกสาร เพิ่มระบบ แต่ผลลัพธ์กลับไม่ดีขึ้น เพราะคอขวดจริงอาจจะอยู่ที่จุดอื่น ไม่ใช่จุดที่เห็น หรือระบบมีแรงต้าน (resistance)</p>
+                    <p><strong>วิธีแก้:</strong> จุดคาน (leverage point) คือจุดเล็กๆ ในระบบที่ถ้าปรับถูก จะทำให้ผลลัพธ์เปลี่ยนอย่างมีนัยสำคัญ บทนี้ใช้ AI ช่วยมองระบบแบบองค์รวม: หาคอขวด หาวงจรป้อนกลับ (feedback loop) และเสนอการแทรกแซงที่คุ้มค่า พร้อมตัวชี้วัด</p>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">กรอบคิด 3 แบบสำหรับ Leverage Points</div>
+                    <ol>
+                        <li><strong>80/20:</strong> 20% ของสาเหตุที่สร้าง 80% ของปัญหาอยู่ตรงไหน</li>
+                        <li><strong>Theory of Constraints:</strong> คอขวดหลัก (constraint) อยู่จุดไหน แล้วทุกอย่างจะไหลตามมัน</li>
+                        <li><strong>Feedback Loops:</strong> พฤติกรรมซ้ำๆ เกิดจากวงจรเสริม (reinforcing) หรือวงจรถ่วงดุล (balancing) แบบไหน</li>
+                    </ol>
+                </div>
+
+                <div class="prompt-box">
+                    <div class="prompt-content">Prompt หลัก (Leverage Scan + Interventions)
+
+จากคำอธิบายระบบ/กระบวนการต่อไปนี้ ให้ทำ Leverage Scan ผลลัพธ์ที่ต้องการ:
+
+1) แผนภาพกระบวนการแบบข้อความ (flow) สั้นๆ
+2) จุดคอขวด/จุดเสี่ยงหลัก 5 จุด (พร้อมเหตุผล)
+3) Leverage points 5–7 จุดที่ 'ลงแรงน้อยแต่ได้ผลมาก'
+4) สำหรับ leverage point 3 จุดที่น่าเริ่มที่สุด ให้เสนอการแทรกแซง (intervention):
+   - สิ่งที่จะทำ
+   - ทำไมถึงเกิดผล (mechanism)
+   - KPI/ตัวชี้วัด
+   - ความเสี่ยง/ผลข้างเคียง
+
+ถ้าข้อมูลไม่พอให้ใส่ [ต้องยืนยัน]
+ห้ามเดา</div>
+                </div>
+
+                <div class="example-box">
+                    <div class="subsection-title">ตัวอย่างที่ 1: ลดเวลารอในงานบริการ</div>
+                    <p><em>Leverage points ที่มักเจอ:</em></p>
+                    <ul>
+                        <li>ลดงานซ้ำ: ตัดการกรอกข้อมูลซ้ำหลายจุด</li>
+                        <li>ลดการส่งต่อ: รวมการอนุมัติบางขั้น</li>
+                        <li>เปลี่ยนลำดับงาน: ทำงานที่ใช้เวลานานก่อนเพื่อไม่ให้คิวติด</li>
+                        <li>ใช้ triage: แยกเคสด่วน/ง่ายออกจากคิวหลัก</li>
+                    </ul>
+                    <p><strong>ข้อสำคัญ:</strong> ออกแบบให้ 'ข้อมูลไหล' ไม่ใช่ให้ 'คนวิ่ง'</p>
+                </div>
+
+                <div class="checklist">
+                    <div class="checklist-title">✅ เช็กลิสต์: จุดคานงัดที่ดี</div>
+                    <div class="checklist-item"><input type="checkbox"> ลงแรงน้อยเมื่อเทียบกับผลลัพธ์ที่ได้ (efficiency)</div>
+                    <div class="checklist-item"><input type="checkbox"> กลไกชัดว่าทำไมถึงเกิดผล (mechanism)</div>
+                    <div class="checklist-item"><input type="checkbox"> มี KPI ที่วัดได้ และวัดได้เร็วพอ</div>
+                    <div class="checklist-item"><input type="checkbox"> ผลข้างเคียงถูกคิดไว้ (เช่น เพิ่มภาระจุดอื่น)</div>
+                    <div class="checklist-item"><input type="checkbox"> เริ่มได้ภายในเวลาสั้น (เช่น 2–4 สัปดาห์) หรือทดลองเล็กๆ ได้</div>
+                </div>
+            </div>
+
+            <!-- บทส่งท้าย -->
+            <div class="chapter" id="conclusion">
+                <div class="chapter-title">
+                    <div class="chapter-number">📌</div>
+                    <div>
+                        บทส่งท้าย: ใช้ AI ให้ "คุ้ม" และ "ปลอดภัย"
+                        <div class="chapter-english">Conclusion: Use AI Wisely</div>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <div class="highlight-title">สิ่งที่ AI เป็นประโยชน์</div>
+                    <p>สิ่งที่ AI เป็นประโยชน์ ไม่ใช่ความสามารถในการเขียนยาวหรือพูดสวย แต่คือความสามารถในการช่วยเรา 'คิดเป็นระบบ'</p>
+                </div>
+
+                <div class="quote">
+                    ถ้าคุณจำอะไรได้เพียง 3 อย่างจากหนังสือเล่มนี้ ขอให้จำว่า:
+                    <br><br>
+                    1) เริ่มจากคำถามตัดสินใจ (Decision-first)<br>
+                    2) บังคับให้มีหลักฐานและป้าย [ต้องยืนยัน] แทนการเดา (Evidence-first)<br>
+                    3) ทำให้ใช้งานต่อได้ทันที: แผน ขั้นตอนงาน ตัวชี้วัด (Action-first)
+                </div>
+
+                <div class="content-block">
+                    <p>เมื่อคุณใช้สามหลักการนี้เป็นฐาน ผู้ช่วย AI จะกลายเป็นเครื่องมือที่ทำให้ทีมทำงานเร็วขึ้น ชัดขึ้น และมีเหตุผลมากขึ้น</p>
+                </div>
+            </div>
+
+            <!-- ภาคผนวก A -->
+            <div class="chapter" id="appendix-a">
+                <div class="chapter-title">
+                    <span class="chapter-number">A</span>
+                    <div>
+                        ภาคผนวก A: คลังพรอมต์แบบใช้ซ้ำ
+                        <div class="chapter-english">Appendix A: Reusable Prompt Library</div>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <p>ภาคผนวกนี้รวม "ประโยคเสริม" ที่ช่วยคุณคุมคุณภาพผลลัพธ์ที่ AI แต่งออกมา คุณสามารถต่อท้ายพรอมต์ในทุกบทได้</p>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">ประโยคเสริม (เลือกใช้ตามเหมาะสม)</div>
+                    <ul>
+                        <li><strong>ข้อห้าม:</strong> ห้ามเดา ห้ามเติมข้อเท็จจรัยที่ไม่มีในข้อความต้นทาง</li>
+                        <li><strong>ถ้าข้อมูลไม่พอ:</strong> ให้เขียน [ต้องยืนยัน] และบอกว่าควรยืนยันจากที่ไหน/ใคร</li>
+                        <li><strong>แยก 'ข้อเท็จจรัย' (Facts) จาก 'ข้ออนุมาน' (Inference):</strong> ให้ชัด</li>
+                        <li><strong>ห้ามใช้ถ้อยคำยืนยันเกินหลักฐาน:</strong> เช่น 'แน่นอน' 'ชัดเจน' ถ้าไม่มีหลักฐานรองรับ</li>
+                        <li><strong>ตอบเป็นโครง/เทมเพลต:</strong> ไม่ต้องเขียนเรียงความ</li>
+                        <li><strong>จำกัดจำนวน:</strong> เลือกเฉพาะ 5 ข้อที่มีค่าที่สุด</li>
+                        <li><strong>เพิ่มตาราง:</strong> หัวข้อ | หลักฐาน | ผลต่อการตัดสินใจ | สิ่งที่ต้องยืนยัน</li>
+                        <li><strong>สรุปให้ได้ใน bullet 1–10 และ 1 ประโยคแก่นสาร</strong></li>
+                        <li><strong>เพิ่ม 'คำถามประชุม' 1–10 ข้อเพื่อเจาะลึก</strong></li>
+                        <li><strong>ทำ pre-mortem:</strong> สมมติว่าแผนล้มเหลว แล้วบอก 10 สาเหตุที่เป็นไปได้</li>
+                        <li><strong>ทำ steelman:</strong> อธิบายฝ่ายตรงข้ามให้ดีที่สุดก่อนให้ข้อสรุป</li>
+                        <li><strong>จัดลำดับตาม Impact × Effort:</strong> และบอกเหตุผล</li>
+                        <li><strong>ระบุ early signals:</strong> ที่บอกว่าเสี่ยงกำลังเกิด</li>
+                        <li><strong>เสนอทางเลือก pilot/ทดลองเล็ก:</strong> เพื่อเก็บหลักฐานจริง</li>
+                        <li><strong>ถ้าข้อความกำกวัง:</strong> ให้ถามกลับเป็นรายการคำถาม 5–10 ข้อ</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ภาคผนวก B -->
+            <div class="chapter" id="appendix-b">
+                <div class="chapter-title">
+                    <span class="chapter-number">B</span>
+                    <div>
+                        ภาคผนวก B: คู่มือแก้ AI ตอบผิดหรืออมั่ว
+                        <div class="chapter-english">Appendix B: Troubleshooting AI Responses</div>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <p>อาการที่พบบ่อยที่ AI ตอบความสวยๆ แต่ไม่ช่วยงานจริง หรือเริ่มแต่งรายละเอียดเอง ด้านล่างคือวิธีแก้แบบรวดเร็ว:</p>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">อาการ 1: ได้คำตอบเหมือนบทความทั่วไป</div>
+                    <ul>
+                        <li>เพิ่มข้อจำกัดจำนวน (เช่น 'เลือก 5 ข้อที่มีค่าที่สุด')</li>
+                        <li>บังคับให้มี 'หลักฐานจากต้นทาง' ในทุกข้อ</li>
+                        <li>สั่งให้ตอบเป็นโครง/ตารางและ 'quick action' ทุกข้อ</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">อาการ 2: AI แต่งข้อมูล/ตัวเลข</div>
+                    <ul>
+                        <li>ใส่ guardrail ชัด: 'ห้ามแต่งตัวเลข ห้ามอ้างแหล่งที่ไม่มี'</li>
+                        <li>สั่งให้ใส่ [ต้องยืนยัน] แทนการเติม</li>
+                        <li>ให้แยก Fact vs Inference และติดป้าย Inference ทุกครั้ง</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <div class="subsection-title">อาการ 3: AI ไม่เข้าใจบริบทของคุณ</div>
+                    <ul>
+                        <li>เพิ่ม Context สั้นๆ 5 บรรทัด: ใครใช้ เพื่ออะไร ข้อจำกัดอะไร</li>
+                        <li>ให้ตัวอย่างเอาต์พุตที่ต้องการ (mini example) 1 ชิ้น</li>
+                        <li>ระบุผู้รับ (role) และรูปแบบผลลัพธ์ (เช่น 1 หน้า/สไลด์/อีเมล)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ภาคผนวก C -->
+            <div class="chapter" id="appendix-c">
+                <div class="chapter-title">
+                    <span class="chapter-number">C</span>
+                    <div>
+                        ภาคผนวก C: แบบฟอร์มหน้าเดียว (คัดลอกไปใช้ได้ทันที)
+                        <div class="chapter-english">Appendix C: One-Page Templates</div>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <div class="subsection-title">One-Page Decision Brief (Template)</div>
+                    <div style="background: white; padding: 20px; border-radius: 8px; margin-top: 15px; font-family: 'Courier New', monospace;">
+                        <strong>หัวข้อ/เรื่อง:</strong> ____________________________<br><br>
+
+                        <strong>แก่นสาร (1 ประโยค):</strong> ____________________________<br><br>
+
+                        <strong>สถานการณ์/หลักฐานสำคัญ (3–5 bullet):</strong><br>
+                        • <br>
+                        • <br>
+                        • <br><br>
+
+                        <strong>ทางเลือก A/B/(อื่นๆ):</strong><br>
+                        A) ____________________________________<br>
+                        B) ____________________________________<br><br>
+
+                        <strong>เกณฑ์ตัดสินใจ (5 ข้อ):</strong><br>
+                        1) ______<br>
+                        2) ______<br>
+                        3) ______<br>
+                        4) ______<br>
+                        5) ______<br><br>
+
+                        <strong>ความเสี่ยงหลัก + มาตรการ (3 ข้อ):</strong><br>
+                        1) ______ → ______<br>
+                        2) ______ → ______<br>
+                        3) ______ → ______<br><br>
+
+                        <strong>ข้อเสนอแนะ/สิ่งที่ต้องอนุมัติ:</strong> _____________________________<br><br>
+
+                        <strong>สิ่งที่ต้องยืนยันเพิ่ม [ต้องยืนยัน]:</strong> _____________________________
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Scroll indicator
+        window.addEventListener('scroll', () => {
+            const scrollIndicator = document.getElementById('scrollIndicator');
+            const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (window.scrollY / windowHeight) * 100;
+            scrollIndicator.style.width = scrolled + '%';
+        });
+
+        // Table of Contents navigation
+        document.querySelectorAll('.toc-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const targetId = item.getAttribute('data-target');
+                const targetSection = document.getElementById(targetId);
+
+                if (targetSection) {
+                    targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                    // Update active state
+                    document.querySelectorAll('.toc-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // Highlight active section on scroll
+        const chapters = document.querySelectorAll('.chapter');
+        const tocItems = document.querySelectorAll('.toc-item');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+
+            chapters.forEach(chapter => {
+                const chapterTop = chapter.offsetTop;
+                if (scrollY >= (chapterTop - 200)) {
+                    current = chapter.getAttribute('id');
+                }
+            });
+
+            tocItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-target') === current) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // Checklist functionality
+        document.querySelectorAll('.checklist-item input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const label = this.parentElement;
+                if (this.checked) {
+                    label.style.textDecoration = 'line-through';
+                    label.style.opacity = '0.6';
+                } else {
+                    label.style.textDecoration = 'none';
+                    label.style.opacity = '1';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
